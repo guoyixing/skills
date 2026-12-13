@@ -14,7 +14,14 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 ## Fan out
 
-Spawn 2 to 3 parallel adversary subagents/workers (using distinct models if available in the current harness, otherwise independent subagents in isolated worktrees/temp copies with uncommitted changes copied over). When running inside Orca (where the `orchestration` skill is available), prefer spawning those adversaries as Orca workers (`orca orchestration worker-start --worktree new-child`) so each adversary is visible and tracked in Orca. Give each adversary the scope, the intent, and this brief:
+When `ORCA_CLI_COMMAND` or `ORCA_AGENT_SESSION_ID` is set in the environment (meaning you are running inside Orca), you **MUST**:
+1. First run `"${ORCA_CLI_COMMAND:-orca}" skills get orchestration` to read the worker parameters.
+2. Spawn 2 to 3 parallel adversaries as **visible Orca workers** (`"${ORCA_CLI_COMMAND:-orca}" orchestration worker-start --worktree new-child ...`), using distinct models if requested or available.
+3. **NEVER** create manual `/tmp` git worktrees or spawn local `pi` / `node` / `codex` subprocesses via `bash` scripts as a substitute for Orca workers.
+
+Only when outside Orca (neither `ORCA_CLI_COMMAND` nor `ORCA_AGENT_SESSION_ID` is set), spawn 2 to 3 parallel adversary subagents/workers using the current harness's native subagent mechanism or isolated worktrees/temp copies with uncommitted changes copied over.
+
+Give each adversary the scope, the intent, and this brief:
 
 > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
