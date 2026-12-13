@@ -1,4 +1,4 @@
-# my-agent-skills
+# skills
 
 个人通用 AI Agent Skills 仓库（`~/.agents/skills/`），所有 Skill 均已配置 `disable-model-invocation: true`，仅在主动选择或显式调用时激活。
 
@@ -28,7 +28,7 @@
 ```bash
 cd ~/.agents/skills
 git init -b main
-git remote add origin https://github.com/guoyixing/my-agent-skills.git
+git remote add origin https://github.com/guoyixing/skills.git
 git fetch origin
 git checkout -b main origin/main --force || git pull origin main
 ```
@@ -36,7 +36,7 @@ git checkout -b main origin/main --force || git pull origin main
 如果是全新空目录：
 
 ```bash
-git clone https://github.com/guoyixing/my-agent-skills.git ~/.agents/skills
+git clone https://github.com/guoyixing/skills.git ~/.agents/skills
 ```
 
 日常更新：
