@@ -16,7 +16,7 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 When `ORCA_CLI_COMMAND` or `ORCA_AGENT_SESSION_ID` is set in the environment (meaning you are running inside Orca), you **MUST**:
 1. First run `"${ORCA_CLI_COMMAND:-orca}" skills get orchestration` to read the worker parameters.
-2. Spawn 2 to 3 parallel adversaries as **visible Orca workers** (`"${ORCA_CLI_COMMAND:-orca}" orchestration worker-start --worktree new-child ...`), using distinct models if requested or available.
+2. Spawn 2 to 3 parallel adversaries as **visible Orca workers** (`"${ORCA_CLI_COMMAND:-orca}" orchestration worker-start --worktree new-child --agent pi --model openai-codex/gpt-6.3-astra --effort high ...`). Unless the user explicitly asks for other agents, models, or effort levels, **default every adversary worker to `--agent pi --model openai-codex/gpt-6.3-astra --effort high`**.
 3. **NEVER** create manual `/tmp` git worktrees or spawn local `pi` / `node` / `codex` subprocesses via `bash` scripts as a substitute for Orca workers.
 
 Only when outside Orca (neither `ORCA_CLI_COMMAND` nor `ORCA_AGENT_SESSION_ID` is set), spawn 2 to 3 parallel adversary subagents/workers using the current harness's native subagent mechanism or isolated worktrees/temp copies with uncommitted changes copied over.
