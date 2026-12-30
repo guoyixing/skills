@@ -18,7 +18,10 @@ Open a todolist with one entry per phase before launching anything.
 
 1. State the done predicate and the artifact or report the swarm must return.
 2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Pick the worker model: use the current harness default model unless the user specifies models (for a model race, name each arm's model up front) and choose an appropriate reasoning level for the job.
+3. Pick the worker agent, model, and effort (unless the user explicitly specifies models; for a model race, name each arm's model up front). In Orca, check available agents/models with `"${ORCA_CLI_COMMAND:-orca}" agent models` first, and route each worker by reasoning requirement:
+   - **High reasoning**: prefer Antigravity Gemini Neon high (`--agent antigravity --model gemini-4-neon --effort high`). If unavailable, fall back to GPT-6.3-Astra high (`--agent codex --model gpt-6.3-astra --effort high`, or `--agent pi --model openai-codex/gpt-6.3-astra --effort high`).
+   - **Low reasoning**: prefer Qoder Kimi 3.2 Flash high (`--agent qoder-cn --model Kimi-K3.2-Flash --effort high`, or `--agent qoder` if that is the registered id; omit `--effort` only if the agent rejects it). If unavailable, fall back to Antigravity Gemini Helium high (`--agent antigravity --model gemini-helium --effort high`).
+   - Outside Orca, apply the same tiering with the current harness's matching model ids, or its default model if none of the above are available.
 4. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
 
 ## Phase B: Fan out
