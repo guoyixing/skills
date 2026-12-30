@@ -38,7 +38,7 @@ Apply the **deletion test** to anything you suspect is shallow: would deleting i
 
 Write a self-contained HTML file to the OS temp directory so nothing lands in the repo. Resolve the temp dir from `$TMPDIR`, falling back to `/tmp` (or `%TEMP%` on Windows), and write to `<tmpdir>/architecture-review-<timestamp>.html` so each run gets a fresh file. Open it for the user (`xdg-open <path>` on Linux, `open <path>` on macOS, `start <path>` on Windows) and tell them the absolute path.
 
-The report uses **Tailwind via CDN** for layout and styling, and **Mermaid via CDN** for diagrams where a graph/flow/sequence reliably communicates the structure. Mix Mermaid with hand-crafted CSS/SVG visuals: use Mermaid when relationships are graph-shaped (call graphs, dependencies, sequences), and hand-built divs/SVG when you want something more editorial (mass diagrams, cross-sections, collapse animations). Each candidate gets a **before/after visualisation**. Be visual.
+The report MUST be **100% offline self-contained** (no external CDN scripts or stylesheets such as Tailwind CDN or Mermaid CDN, so it renders cleanly in restricted/offline environments). Use clean embedded `<style>` CSS and hand-crafted HTML/CSS + inline `<svg>` visuals (boxes, dashed seams, leakage arrows, mass diagrams, before/after side-by-side comparisons). Each candidate gets a **before/after visualisation**. Be visual.
 
 For each candidate, render a card with:
 
@@ -61,11 +61,10 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 ### 3. Grilling loop
 
-Once the user picks a candidate, follow `grill-me` (grilling) and update `GLOSSARY.md` / ADRs inline as domain decisions crystallize. Walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once the user picks a candidate, follow `grill-me` (grilling) to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 
-Side effects happen inline as decisions crystallize:
+Keep repository writes opt-in (do **NOT** create or modify `GLOSSARY.md` or `docs/adr/` files in the target repo unless the user explicitly asks you to):
 
-- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to `GLOSSARY.md`. Create the file lazily if it doesn't exist.
-- **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.
-- **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
+- **Naming a deepened module after a new concept, or sharpening a fuzzy term?** Record the refined term directly in the conversation (and update `GLOSSARY.md` only if it already exists and the user asks).
+- **User rejects the candidate with a load-bearing reason?** Summarize the constraint in chat; only offer to write an ADR file when the repo already uses `docs/adr/` and the user confirms.
 - **Want to explore alternative interfaces for the deepened module?** Read [CODEBASE-DESIGN.md](CODEBASE-DESIGN.md) and use its design-it-twice parallel sub-agent pattern.

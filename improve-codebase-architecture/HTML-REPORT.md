@@ -1,6 +1,6 @@
 # HTML Report Format
 
-The architectural review is rendered as a single self-contained HTML file in the OS temp directory. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
+The architectural review is rendered as a single **100% offline self-contained** HTML file in the OS temp directory (no external CDN scripts, fonts, or stylesheets). Use embedded `<style>` CSS and hand-crafted HTML + inline `<svg>` visuals (dependency flow graphs, mass diagrams, cross-sections, before/after side-by-side comparisons).
 
 ## Scaffold
 
@@ -10,23 +10,21 @@ The architectural review is rendered as a single self-contained HTML file in the
   <head>
     <meta charset="utf-8" />
     <title>Architecture review for {{repo name}}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="module">
-      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-      mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
-    </script>
     <style>
-      /* small custom layer for things Tailwind doesn't cover cleanly:
-         dashed seam lines, hand-drawn-feeling arrow heads, etc. */
+      :root { --bg: #fafaf9; --card: #ffffff; --ink: #0f172a; --muted: #64748b; --border: #e2e8f0; --leak: #dc2626; --deep: #0f172a; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; }
+      main { max-width: 1024px; margin: 0 auto; padding: 48px 24px; display: grid; gap: 40px; }
+      article { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: grid; gap: 16px; }
       .seam { stroke-dasharray: 4 4; }
-      .leak { stroke: #dc2626; }
-      .deep { background: linear-gradient(135deg, #0f172a, #1e293b); }
+      .leak { stroke: var(--leak); color: var(--leak); }
+      .deep { background: linear-gradient(135deg, #0f172a, #1e293b); color: #f8fafc; }
     </style>
   </head>
-  <body class="bg-stone-50 text-slate-900 font-sans">
-    <main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
+  <body>
+    <main>
       <header>...</header>
-      <section id="candidates" class="space-y-10">...</section>
+      <section id="candidates">...</section>
       <section id="top-recommendation">...</section>
     </main>
   </body>
@@ -39,7 +37,7 @@ Repo name, date, and a compact legend: solid box = module, dashed line = seam, r
 
 ## Candidate card
 
-The diagrams carry the weight. Prose is sparse, plain, and uses the glossary terms (from the `/codebase-design` skill) without ceremony.
+The diagrams carry the weight. Prose is sparse, plain, and uses the vocabulary from [CODEBASE-DESIGN.md](CODEBASE-DESIGN.md) without ceremony.
 
 Each candidate is one `<article>`:
 
@@ -58,22 +56,9 @@ No paragraphs of explanation. If the diagram needs a paragraph to be understood,
 
 Pick the pattern that fits the candidate. Mix them. Don't make every diagram look the same. Variety is part of the point.
 
-### Mermaid graph (the workhorse for dependencies / call flow)
+### Inline SVG flow graph (for dependencies / call flow)
 
-Use a Mermaid `flowchart` or `graph` when the point is "X calls Y calls Z, and look at the mess." Wrap it in a Tailwind-styled card so it doesn't feel parachuted in. Style with classDef to colour leakage edges red and the deep module dark. Sequence diagrams work well for "before: 6 round-trips; after: 1."
-
-```html
-<div class="rounded-lg border border-slate-200 bg-white p-4">
-  <pre class="mermaid">
-    flowchart LR
-      A[OrderHandler] --> B[OrderValidator]
-      B --> C[OrderRepo]
-      C -.leak.-> D[PricingClient]
-      classDef leak stroke:#dc2626,stroke-width:2px;
-      class C,D leak
-  </pre>
-</div>
-```
+Use a clean inline `<svg>` with `<marker>` arrowheads when the point is "X calls Y calls Z, and look at the mess." Colour leakage edges red (`#dc2626`, dashed) and the deepened module dark (`#0f172a`). Sequence/swimlane grids work well for "before: 6 round-trips; after: 1."
 
 ### Hand-built boxes-and-arrows (when Mermaid's layout fights you)
 
