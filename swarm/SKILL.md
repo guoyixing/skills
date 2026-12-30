@@ -23,7 +23,12 @@ Open a todolist with one entry per phase before launching anything.
 
 ## Phase B: Fan out
 
-Spawn all N workers in parallel using the current harness's subagent or worker tool (for example background subagents or Orca workers), passing the step 3 model choice when applicable.
+When `ORCA_CLI_COMMAND` or `ORCA_AGENT_SESSION_ID` is set in the environment (meaning you are running inside Orca), you **MUST**:
+1. First run `"${ORCA_CLI_COMMAND:-orca}" skills get orchestration` to read the worker parameters.
+2. Spawn all N parallel workers as **visible Orca workers** (`"${ORCA_CLI_COMMAND:-orca}" orchestration worker-start --worktree new-child ...`), passing the step 3 agent, model, and effort choice when applicable.
+3. **NEVER** substitute native background subagents (`invoke_subagent`), manual `/tmp` git worktrees, or local `pi` / `node` / `codex` subprocesses via `bash` scripts for Orca workers.
+
+Only when outside Orca (neither `ORCA_CLI_COMMAND` nor `ORCA_AGENT_SESSION_ID` is set), spawn all N workers in parallel using the current harness's native subagent or worker mechanism, passing the step 3 model choice when applicable.
 
 Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
 
